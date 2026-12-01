@@ -1,5 +1,7 @@
 # AI Booking Agent
 
+**Live demo (sample data, no AI calls):** https://shieldnovastudios-labs.github.io/ai-booking-agent/
+
 A chat assistant for a small home-services business that **answers price and membership questions only from the business's own documents**, **books home visits into free calendar slots**, and **hands the conversation to a person** when it should. It chats in English and Spanish (and replies in whatever language the customer writes in), on a website widget or in Telegram. It is built with the Claude API from Anthropic.
 
 Built by **ShieldNova Studios** as a working demo. The sample business, Tidewell Home Repair, is **fictional**: its prices, service area, phone number (555), email (example.com) and the people in the sample chats are made up.
