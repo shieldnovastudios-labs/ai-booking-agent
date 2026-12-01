@@ -1,0 +1,43 @@
+{
+  "note": "Recorded sample conversations for the ?demo=1 replay. Written to show the agent's intended behavior; replaying them does not call the AI. Dates assume the demo runs on Tuesday, December 1, 2026. Fictional business, people and phone numbers.",
+  "scenes": [
+    {
+      "id": "en",
+      "label": "English booking",
+      "messages": [
+        {"role": "user", "text": "Hi! How much do you charge to mount a TV? It's a 65 inch."},
+        {"role": "bot", "text": "TV mounting is $149 per TV (up to 85 inches) on drywall or wood studs. That includes hiding the cables with an on-wall cover; the wall bracket isn't included. Would you like to book a visit?"},
+        {"role": "user", "text": "Is it cheaper with your membership?"},
+        {"role": "bot", "text": "With Tidewell Care ($199 per year) you get 10% off the labor price of every visit, plus one free home safety check a year. The discount doesn't apply to parts, like the bracket. A person on our team handles sign-ups. Want me to pass that on, or just book the TV mounting?"},
+        {"role": "user", "text": "Just the TV for now. Thursday afternoon?"},
+        {"role": "bot", "text": "On Thursday, Dec 3 I have these start times free:\n12:00 PM\n1:00 PM\n1:30 PM\nWhich one works? I'll also need your name, phone number, address with ZIP code and a short note about the wall.", "events": [{"type": "availability", "service": "TV mounting", "slots": 8}]},
+        {"role": "user", "text": "1:00 works. Dana Reyes, 555-010-4477, 42 Harbor Lane, Saltmarsh 55503. Living room, drywall, I already have the bracket."},
+        {"role": "bot", "text": "Please check the details:\nTV mounting, Thu Dec 3, 1:00 to 2:30 PM\n42 Harbor Lane, Saltmarsh 55503\nDana Reyes, (555) 010-4477\nNote: living room, drywall, bracket ready\nShall I book it?", "events": [{"type": "summary_shown", "start": "2026-12-03T13:00"}]},
+        {"role": "user", "text": "Yes, book it."},
+        {"role": "bot", "text": "You're booked for Thursday, Dec 3 at 1:00 PM. The technician arrives at the start time, give or take 30 minutes. You can cancel or move the visit for free up to 24 hours before.", "events": [{"type": "booked", "start": "2026-12-03T13:00", "service": "TV mounting"}]}
+      ]
+    },
+    {
+      "id": "es",
+      "label": "Reserva en español",
+      "messages": [
+        {"role": "user", "text": "Hola, ¿pueden cambiar un grifo de cocina el sábado?"},
+        {"role": "bot", "text": "Sí. El cambio de grifo o accesorio cuesta $135 (el grifo nuevo no está incluido). El sábado 5 de diciembre tengo libre a las 9:00, 9:30 o 10:00. ¿Cuál prefiere? También necesito su nombre, teléfono y dirección con código postal.", "events": [{"type": "availability", "service": "Faucet or fixture replacement", "slots": 6}]},
+        {"role": "user", "text": "A las 9:30. Lucía Méndez, 555 010 2288, 7 Cedar Court, 55506."},
+        {"role": "bot", "text": "Por favor, confirme:\nCambio de grifo, sábado 5 de dic., de 9:30 a 11:00\n7 Cedar Court, 55506\nLucía Méndez, (555) 010-2288\n¿Lo reservo?", "events": [{"type": "summary_shown", "start": "2026-12-05T09:30"}]},
+        {"role": "user", "text": "Sí, confírmalo."},
+        {"role": "bot", "text": "¡Listo! Su visita está reservada para el sábado 5 de diciembre a las 9:30. Recuerde que un adulto debe estar en casa durante toda la visita.", "events": [{"type": "booked", "start": "2026-12-05T09:30", "service": "Faucet or fixture replacement"}]}
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "Not in docs",
+      "messages": [
+        {"role": "user", "text": "Do you fix garage door openers? How much would that be? My number is 555-010-3141."},
+        {"role": "bot", "text": "Garage door openers aren't on our price list, so I can't give you a price here. I've passed your question and your number to our team, and a person will follow up during working hours.", "events": [{"type": "handoff", "reason": "Asks for a price on garage door opener repair (not on the price list)"}]},
+        {"role": "user", "text": "Ok, thanks!"},
+        {"role": "bot", "text": "You're welcome! If you need anything from our price list in the meantime, just ask."}
+      ]
+    }
+  ]
+}

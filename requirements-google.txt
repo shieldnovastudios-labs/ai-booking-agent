@@ -1,0 +1,4 @@
+# Only needed with CALENDAR_BACKEND=google
+-r requirements.txt
+google-api-python-client>=2.100
+google-auth>=2.20

@@ -1,0 +1,27 @@
+{
+  "_comment": "Rules the SERVER enforces when booking. Prices are NOT here: they live only in docs/, which is what the agent may quote. Fictional business.",
+  "name": "Tidewell Home Repair",
+  "timezone": "America/New_York",
+  "slot_step_minutes": 30,
+  "min_notice_hours": 12,
+  "max_days_ahead": 45,
+  "max_slots_returned": 16,
+  "working_hours": {
+    "mon": ["08:00", "17:00"],
+    "tue": ["08:00", "17:00"],
+    "wed": ["08:00", "17:00"],
+    "thu": ["08:00", "17:00"],
+    "fri": ["08:00", "17:00"],
+    "sat": ["09:00", "13:00"]
+  },
+  "service_area_zips": ["55501", "55502", "55503", "55504", "55505", "55506", "55507", "55508"],
+  "services": {
+    "handyman_hour": {"name": "Handyman visit (1 hour)", "duration_minutes": 60},
+    "handyman_half_day": {"name": "Half-day handyman visit (4 hours)", "duration_minutes": 240},
+    "furniture_assembly": {"name": "Furniture assembly", "duration_minutes": 120},
+    "tv_mounting": {"name": "TV mounting", "duration_minutes": 90},
+    "faucet_replacement": {"name": "Faucet or fixture replacement", "duration_minutes": 90},
+    "drywall_repair": {"name": "Drywall patch and paint", "duration_minutes": 120},
+    "safety_check": {"name": "Home safety check", "duration_minutes": 60}
+  }
+}

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking Assistant</title>
+<style>
+  /* Change these to match your website. */
+  :root {
+    --accent: #0e6f86;
+    --accent-strong: #0a5568;
+    --accent-soft: #e3f2f6;
+    --warm: #f59e0b;
+    --warm-soft: #fff4dc;
+    --ok: #16a34a;
+    --ok-soft: #e5f6ea;
+    --bg: #f5f7f8;
+    --panel: #ffffff;
+    --text: #15202b;
+    --muted: #5a6876;
+    --line: #e1e6ea;
+    --bot-bubble: #f0f3f5;
+    --radius: 18px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --accent: #38bdf8; --accent-strong: #7dd3fc; --accent-soft: #0f2f3d;
+      --warm: #fbbf24; --warm-soft: #1c2b3d; --ok: #4ade80; --ok-soft: #12321f;
+      --bg: #0f1418; --panel: #182026; --text: #e8eef2; --muted: #9fb0bd;
+      --line: #27323b; --bot-bubble: #212b33;
+    }
+  }
+  :root[data-theme="dark"] {
+    --accent: #38bdf8; --accent-strong: #7dd3fc; --accent-soft: #0f2f3d;
+    --warm: #fbbf24; --warm-soft: #1c2b3d; --ok: #4ade80; --ok-soft: #12321f;
+    --bg: #0f1418; --panel: #182026; --text: #e8eef2; --muted: #9fb0bd;
+    --line: #27323b; --bot-bubble: #212b33;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+
+  /* ---------- Sample host website (hidden in ?embed=1 mode) ---------- */
+  .site { max-width: 1160px; margin: 0 auto; padding: 28px 32px; }
+  .site nav { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 750; font-size: 19px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+  .site nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 14px; }
+  .hero { padding: 84px 0 36px; max-width: 540px; }
+  .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin: 0 0 18px; }
+  .hero h1 { font-size: 46px; line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 18px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 17px; margin: 0 0 28px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); font-size: 14px; padding: 0; margin: 0; list-style: none; }
+  .facts li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 7px; }
+  .note { margin-top: 56px; font-size: 12px; color: var(--muted); max-width: 520px; }
+
+  /* ---------- Chat widget ---------- */
+  .cw { position: fixed; right: 24px; bottom: 24px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+  .cw-panel {
+    width: 400px; height: min(660px, calc(100vh - 120px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 24px 60px -20px rgba(16, 32, 48, .30), 0 2px 6px rgba(16, 32, 48, .06);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .cw-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .cw-avatar { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+  .cw-title { font-weight: 650; font-size: 15px; line-height: 1.2; }
+  .cw-sub { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .cw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .cw-close { margin-left: auto; border: 0; background: transparent; color: var(--muted); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+  .cw-close:hover { background: var(--bot-bubble); color: var(--text); }
+
+  .cw-demo { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--warm-soft); }
+  .cw-demo-label { font-size: 12px; font-weight: 650; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .cw-demo-label small { font-weight: 450; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { font: inherit; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .tab[aria-pressed="true"] { background: var(--text); color: var(--panel); border-color: var(--text); }
+
+  .cw-log { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-direction: column; gap: 6px; }
+  .row.user { align-items: flex-end; } .row.bot { align-items: flex-start; }
+  .msg { max-width: 86%; padding: 9px 13px; border-radius: 16px; white-space: pre-wrap; word-wrap: break-word; }
+  .row.user .msg { background: var(--accent); color: #fff; border-bottom-right-radius: 6px; }
+  :root[data-theme="dark"] .row.user .msg { color: #04202b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .row.user .msg { color: #04202b; } }
+  .row.bot .msg { background: var(--bot-bubble); border-bottom-left-radius: 6px; }
+  .row.error .msg { align-self: center; font-size: 13px; color: #b42318; background: transparent; }
+  .row.appear { animation: rise .22s cubic-bezier(.2,.8,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .ev { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.3; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); }
+  .ev svg { flex: none; }
+  .ev.booked { background: var(--ok-soft); border-color: transparent; color: var(--ok); font-weight: 600; }
+  :root:not([data-theme="dark"]) .ev.booked { color: #116c33; }
+  .ev.handoff { background: var(--warm-soft); border-color: transparent; color: var(--text); font-weight: 600; }
+
+  .typing { display: inline-flex; gap: 4px; padding: 13px 15px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .5; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: .9; } }
+
+  .cw-suggest { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 10px; }
+  .chip { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cw-form { display: flex; align-items: flex-end; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .cw-input { flex: 1; resize: none; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; max-height: 120px; min-height: 44px; }
+  .cw-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .cw-input:disabled { opacity: .6; }
+  .cw-send { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .cw-send:hover { background: var(--accent-strong); }
+  .cw-send:disabled { opacity: .45; cursor: not-allowed; }
+  .cw-foot { padding: 0 14px 12px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+
+  .cw-launcher { width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 10px 24px -8px rgba(14, 111, 134, .55); display: grid; place-items: center; }
+  .cw-launcher:hover { background: var(--accent-strong); }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  /* Embed mode: the page IS the panel (put it in an iframe on any website). */
+  body.embed .site, body.embed .cw-launcher, body.embed .cw-close { display: none; }
+  body.embed .cw { inset: 0; }
+  body.embed .cw-panel { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+
+  @media (max-width: 560px) {
+    .site { padding: 20px 16px; } .site nav ul { display: none; }
+    .hero { padding-top: 40px; } .hero h1 { font-size: 32px; }
+    .cw { right: 12px; bottom: 12px; left: 12px; }
+    .cw-panel { width: 100%; height: calc(100vh - 100px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sample host page so you can see the widget in context. Not needed on your site. -->
+<div class="site" aria-hidden="true">
+  <nav>
+    <div class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg></span>Tidewell Home Repair</div>
+    <ul><li>Services</li><li>Prices</li><li>Tidewell Care</li><li>Contact</li></ul>
+  </nav>
+  <section class="hero">
+    <p class="eyebrow">Fictional demo business</p>
+    <h1>Small repairs, <em>booked in a minute.</em></h1>
+    <p>Ask our assistant about prices or the Tidewell Care membership, and book a home visit into a real free slot, in English or Spanish.</p>
+    <ul class="facts"><li>Answers only from our price list</li><li>Checks the calendar before booking</li><li>Hands off to a person when needed</li></ul>
+  </section>
+  <p class="note">Demo by ShieldNova Studios. Tidewell Home Repair, its prices, people and contact details are fictional.</p>
+</div>
+
+<div class="cw">
+  <section class="cw-panel" id="cw-panel" role="dialog" aria-label="Chat with the booking assistant">
+    <header class="cw-head">
+      <div class="cw-avatar" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
+      </div>
+      <div>
+        <div class="cw-title">Tidewell Assistant</div>
+        <div class="cw-sub"><span class="cw-dot" aria-hidden="true"></span>Prices, membership and bookings</div>
+      </div>
+      <button class="cw-close" type="button" id="cw-close" aria-label="Close chat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+
+    <div class="cw-demo" id="cw-demo" hidden>
+      <div class="cw-demo-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
+        Sample conversation (replay) <small>· recorded, no AI is called</small>
+      </div>
+      <div class="tabs" id="cw-tabs" role="group" aria-label="Choose a sample conversation"></div>
+    </div>
+
+    <div class="cw-log" id="cw-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Conversation"></div>
+
+    <div class="cw-suggest" id="cw-suggest" aria-label="Suggested questions">
+      <button class="chip" type="button">How much is TV mounting?</button>
+      <button class="chip" type="button">What does Tidewell Care include?</button>
+      <button class="chip" type="button">Quiero reservar una visita</button>
+    </div>
+
+    <form class="cw-form" id="cw-form">
+      <label for="cw-input" class="sr-only">Your message</label>
+      <textarea class="cw-input" id="cw-input" rows="1" maxlength="1000" placeholder="Type a message…" autocomplete="off"></textarea>
+      <button class="cw-send" id="cw-send" type="submit" aria-label="Send message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <div class="cw-foot"><span id="cw-foot-text">AI assistant. A person can take over anytime.</span><span id="cw-count" aria-hidden="true"></span></div>
+  </section>
+
+  <button class="cw-launcher" id="cw-launcher" type="button" aria-controls="cw-panel" aria-expanded="true" aria-label="Close chat">
+    <svg class="ic-open" hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>
+    <svg class="ic-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</div>
+
+<!-- Filled in by scripts/build_site.py for the static replay page; empty when served by the app. -->
+<script id="demo-data" type="application/json"></script>
+
+<script>
+(function () {
+  "use strict";
+  var MAX = 1000;
+  var params = new URLSearchParams(location.search);
+  var demoOnly = document.documentElement.hasAttribute("data-demo-only");
+  var demo = demoOnly || params.has("demo");
+  var instant = params.has("instant");
+  var endpoint = params.get("api") || "/chat";
+  var $ = function (id) { return document.getElementById(id); };
+  var log = $("cw-log"), form = $("cw-form"), input = $("cw-input"), send = $("cw-send");
+  var panel = $("cw-panel"), launcher = $("cw-launcher"), suggest = $("cw-suggest"), count = $("cw-count");
+  var busy = false;
+
+  if (params.has("embed")) document.body.classList.add("embed");
+  if (params.get("theme") === "dark" || params.get("theme") === "light") document.documentElement.dataset.theme = params.get("theme");
+
+  // Conversation id lives only in this browser tab (sessionStorage), so a reload continues the chat.
+  var conversationId = null;
+  try { conversationId = sessionStorage.getItem("tidewell-conversation"); } catch (e) { /* storage blocked */ }
+
+  var ICONS = {
+    availability: '<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+    summary_shown: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    booked: '<path d="M20 6 9 17l-5-5"/>',
+    handoff: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'
+  };
+
+  function prettyTime(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || "");
+    if (!m) return iso || "";
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    var day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    var h = +m[4], ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return day + ", " + h + ":" + m[5] + " " + ampm;
+  }
+
+  function eventLabel(ev) {
+    switch (ev.type) {
+      case "availability": return "Checked the calendar · " + ev.slots + " free times";
+      case "summary_shown": return "Summary shown · waiting for a yes";
+      case "booked": return "Booked · " + prettyTime(ev.start);
+      case "handoff": return "Handed to a person";
+      default: return null;
+    }
+  }
+
+  function addRow(role, text, events, animate) {
+    var row = document.createElement("div");
+    row.className = "row " + role + (animate ? " appear" : "");
+    (events || []).forEach(function (ev) {
+      var labelText = eventLabel(ev);
+      if (!labelText) return;
+      var chip = document.createElement("span");
+      chip.className = "ev " + ev.type;
+      if (ev.reason) chip.title = ev.reason;
+      chip.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[ev.type] || "") + "</svg>";
+      chip.appendChild(document.createTextNode(labelText)); // never innerHTML for data
+      row.appendChild(chip);
+    });
+    var msg = document.createElement("div");
+    msg.className = "msg";
+    msg.textContent = text;
+    row.appendChild(msg);
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+    return row;
+  }
+
+  function showTyping() {
+    var row = document.createElement("div");
+    row.className = "row bot";
+    row.innerHTML = '<div class="msg typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>';
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+    return row;
+  }
+
+  function updateCount() {
+    var n = input.value.length;
+    count.textContent = n > MAX - 150 ? n + "/" + MAX : "";
+    send.disabled = busy || demo || !input.value.trim();
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 120) + "px";
+  }
+
+  var GREETING = "Hi! I can answer questions about our services, prices and the Tidewell Care membership, and book a home visit. Hablo español también.";
+
+  // ---------------- Live mode ----------------
+  function ask(message) {
+    message = message.trim().slice(0, MAX);
+    if (!message || busy || demo) return;
+    busy = true;
+    suggest.hidden = true;
+    addRow("user", message, null, true);
+    input.value = "";
+    updateCount();
+    var typing = showTyping();
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversation_id: conversationId, message: message })
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+          return data;
+        });
+      })
+      .then(function (data) {
+        typing.remove();
+        conversationId = data.conversation_id;
+        try { sessionStorage.setItem("tidewell-conversation", conversationId); } catch (e) { /* ignore */ }
+        addRow("bot", data.reply, data.events, true);
+      })
+      .catch(function (err) {
+        typing.remove();
+        addRow("error", err.message || "Network error. Please try again.");
+      })
+      .finally(function () { busy = false; updateCount(); input.focus(); });
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
+  input.addEventListener("input", updateCount);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+  });
+  suggest.addEventListener("click", function (e) { if (e.target.classList.contains("chip")) ask(e.target.textContent); });
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    launcher.setAttribute("aria-expanded", String(open));
+    launcher.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+    launcher.querySelector(".ic-open").hidden = open;
+    launcher.querySelector(".ic-close").hidden = !open;
+    if (open && !demo) input.focus(); else if (!open) launcher.focus();
+  }
+  launcher.addEventListener("click", function () { setOpen(panel.hidden); });
+  $("cw-close").addEventListener("click", function () { setOpen(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden && !document.body.classList.contains("embed")) setOpen(false); });
+
+  // ---------------- Demo replay (?demo=1) ----------------
+  var replayToken = 0;
+  function play(scene, tabs) {
+    var token = ++replayToken;
+    log.innerHTML = "";
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t.dataset.id === scene.id)); });
+    addRow("bot", GREETING);
+    var i = 0;
+    var params2 = new URLSearchParams(location.search);
+    var upTo = params2.has("step") ? +params2.get("step") : scene.messages.length;
+    function next() {
+      if (token !== replayToken || i >= Math.min(upTo, scene.messages.length)) return;
+      var m = scene.messages[i++];
+      if (instant) { addRow(m.role, m.text, m.events); next(); return; }
+      if (m.role === "bot") {
+        var typing = showTyping();
+        setTimeout(function () { if (token !== replayToken) return; typing.remove(); addRow("bot", m.text, m.events, true); setTimeout(next, 900); }, 1100);
+      } else {
+        addRow("user", m.text, null, true);
+        setTimeout(next, 500);
+      }
+    }
+    next();
+  }
+
+  function startDemo(data) {
+    $("cw-demo").hidden = false;
+    suggest.hidden = true;
+    input.disabled = true;
+    input.placeholder = "Replay only, typing is off";
+    $("cw-foot-text").textContent = "Recorded sample. Fictional business and people.";
+    var tabsBox = $("cw-tabs"), tabs = [];
+    data.scenes.forEach(function (scene) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tab"; b.dataset.id = scene.id; b.textContent = scene.label;
+      b.addEventListener("click", function () { play(scene, tabs); });
+      tabsBox.appendChild(b); tabs.push(b);
+    });
+    var wanted = params.get("scene");
+    var first = data.scenes.filter(function (s) { return s.id === wanted; })[0] || data.scenes[0];
+    play(first, tabs);
+  }
+
+  if (demo) {
+    var inline = $("demo-data").textContent.trim();
+    if (inline) startDemo(JSON.parse(inline));
+    else fetch(location.pathname.replace(/[^/]*$/, "") + "static/demo-conversation.json")
+      .then(function (r) { return r.json(); }).then(startDemo)
+      .catch(function () { addRow("error", "Could not load the sample conversation."); });
+  } else {
+    addRow("bot", GREETING);
+  }
+  updateCount();
+})();
+</script>
+</body>
+</html>
